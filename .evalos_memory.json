@@ -2,14 +2,14 @@
   "memory_version": 2,
   "model_stats": {
     "test": {
-      "observations": 64,
-      "evaluations": 57.59999999999994,
-      "failed_criteria_total": 39.599999999999966,
-      "criteria_total": 57.59999999999994,
+      "observations": 76,
+      "evaluations": 68.39999999999995,
+      "failed_criteria_total": 46.799999999999955,
+      "criteria_total": 68.39999999999995,
       "criterion_failures": {
         "clarity": {
-          "count": 39.599999999999966,
-          "last_ts": 1795803426.9891446
+          "count": 46.799999999999955,
+          "last_ts": 1795806401.904138
         }
       }
     },
@@ -38,47 +38,47 @@
       }
     },
     "fake-model": {
-      "observations": 12,
-      "evaluations": 11.299999999999999,
+      "observations": 24,
+      "evaluations": 22.699999999999992,
       "failed_criteria_total": 0.0,
-      "criteria_total": 11.299999999999999,
+      "criteria_total": 22.699999999999992,
       "criterion_failures": {}
     },
     "test-model": {
-      "observations": 10,
-      "evaluations": 9.25,
-      "failed_criteria_total": 4.5,
-      "criteria_total": 9.25,
+      "observations": 18,
+      "evaluations": 16.65,
+      "failed_criteria_total": 8.100000000000001,
+      "criteria_total": 16.65,
       "criterion_failures": {
         "clarity": {
-          "count": 4.5,
-          "last_ts": 1795803427.0146976
+          "count": 8.100000000000001,
+          "last_ts": 1795806401.9299405
         }
       }
     },
     "test-reliability-model": {
-      "observations": 6,
-      "evaluations": 5.4,
-      "failed_criteria_total": 2.7,
-      "criteria_total": 5.4,
+      "observations": 14,
+      "evaluations": 12.600000000000003,
+      "failed_criteria_total": 6.300000000000001,
+      "criteria_total": 12.600000000000003,
       "criterion_failures": {
         "clarity": {
-          "count": 2.7,
-          "last_ts": 1795803426.8617609
+          "count": 6.300000000000001,
+          "last_ts": 1795806401.7986858
         }
       }
     }
   },
   "domain_stats": {
     "general": {
-      "observations": 94,
-      "evaluations": 85.15000000000008,
-      "failed_criteria_total": 49.99999999999995,
-      "criteria_total": 89.9500000000001,
+      "observations": 134,
+      "evaluations": 121.95000000000026,
+      "failed_criteria_total": 64.39999999999993,
+      "criteria_total": 126.75000000000028,
       "criterion_failures": {
         "clarity": {
-          "count": 46.799999999999955,
-          "last_ts": 1795803427.0146995
+          "count": 61.19999999999993,
+          "last_ts": 1795806401.9299438
         },
         "Drift Distance": {
           "count": 0.8,
@@ -101,26 +101,26 @@
   },
   "repair_stats": {
     "simplify wording and structure": {
-      "observations": 23,
-      "attempts": 20.699999999999996,
-      "successes": 20.699999999999996,
+      "observations": 31,
+      "attempts": 27.899999999999984,
+      "successes": 27.899999999999984,
       "success_rate": 1.0,
-      "last_success_ts": 1795803426.971454,
-      "last_attempt_ts": 1795803426.9714532
+      "last_success_ts": 1795806401.8834841,
+      "last_attempt_ts": 1795806401.8834832
     },
     "rewrite": {
-      "observations": 3,
-      "attempts": 1.08,
+      "observations": 7,
+      "attempts": 2.52,
       "successes": 0.0,
       "success_rate": 0.0,
       "last_success_ts": null,
-      "last_attempt_ts": 1795803427.0187588
+      "last_attempt_ts": 1795806401.9347157
     }
   },
   "section_stats": {
     "s1": {
       "stable_after_attempt": 1,
-      "rollback_count": 3,
+      "rollback_count": 7,
       "last_failed_attempt": 1,
       "last_stable_attempt": 1
     },
@@ -169,12 +169,12 @@
   },
   "threshold_stats": {
     "clarity": {
-      "observations": 80,
-      "sample_count": 33.066660789316145,
-      "avg_score": 0.6722169616600351,
-      "failure_count": 19.558652322716753,
-      "recommended_threshold": 0.6408508393171766,
-      "last_ts": 1795803427.0327284
+      "observations": 116,
+      "sample_count": 65.89064140645738,
+      "avg_score": 0.7086121490966494,
+      "failure_count": 33.85611504111557,
+      "recommended_threshold": 0.6486177182093759,
+      "last_ts": 1795806401.9531481
     },
     "Drift Distance": {
       "observations": 1,
@@ -217,41 +217,41 @@
       "last_ts": null
     },
     "accuracy": {
-      "observations": 12,
-      "sample_count": 5.879950507797245,
-      "avg_score": 0.8989742659770578,
+      "observations": 16,
+      "sample_count": 9.649364660887572,
+      "avg_score": 0.8993780241933806,
       "failure_count": 0.0,
-      "recommended_threshold": 0.7198974265977057,
-      "last_ts": 1795803426.578525
+      "recommended_threshold": 0.719937802419338,
+      "last_ts": 1795806401.4864576
     }
   },
   "threshold_history": {
     "clarity": [
-      0.6301022224119976,
-      0.635015219720932,
-      0.6327156888430794,
-      0.6306013009254021,
-      0.6350333125172013,
-      0.633034473366394,
-      0.6368383929011262,
-      0.6349570825016937,
-      0.6382839755460454,
-      0.6365145486832398,
-      0.6393191260116546,
-      0.6376556249452885,
-      0.636127168154043,
-      0.6387513906206478,
-      0.6372993320990082,
-      0.639563939792599,
-      0.638184724878068,
-      0.640267040000704,
-      0.6389547768944676,
-      0.6408813939580378,
-      0.6396306316563954,
-      0.641422795590497,
-      0.640228545072652,
-      0.6391012270826639,
-      0.6408508393171766
+      0.6454196033844675,
+      0.6465753846574149,
+      0.6456593986360603,
+      0.6467074886652743,
+      0.6458236682705707,
+      0.6449726747574167,
+      0.6460306241945396,
+      0.6452071870752207,
+      0.6461701438714607,
+      0.6471505473104626,
+      0.6480958773935253,
+      0.6472944356391406,
+      0.6481582956930106,
+      0.6473816954204548,
+      0.6466297445019004,
+      0.6475090592784274,
+      0.646778658299356,
+      0.6475844907107745,
+      0.6484090344278316,
+      0.6492080382871244,
+      0.6484964898845385,
+      0.6492306153691741,
+      0.6485387492472048,
+      0.6478660599774286,
+      0.6486177182093759
     ],
     "Drift Distance": [
       0.6224999999999999
@@ -280,112 +280,124 @@
       0.7198040296458681,
       0.7198484680206166,
       0.71987766073352,
-      0.7198974265977057
+      0.7198974265977057,
+      0.7199117409122001,
+      0.719922556004772,
+      0.7199310102334794,
+      0.719937802419338
     ]
   },
   "model_threshold_stats": {
     "fake-model": {
       "accuracy": {
-        "observations": 7,
-        "sample_count": 5.568335134528933,
+        "observations": 11,
+        "sample_count": 9.339278306857729,
         "avg_score": 0.8999999999999999,
         "failure_count": 0.0,
         "recommended_threshold": 0.72,
-        "last_ts": 1795803426.578525
+        "last_ts": 1795806401.4864576
+      },
+      "clarity": {
+        "observations": 8,
+        "sample_count": 7.5978169064754555,
+        "avg_score": 0.9499999999999997,
+        "failure_count": 0.0,
+        "recommended_threshold": 0.725,
+        "last_ts": 1795806401.8565593
       }
     },
     "test": {
       "clarity": {
-        "observations": 21,
-        "sample_count": 15.825798375590493,
-        "avg_score": 0.6333333323349175,
-        "failure_count": 10.55053228989548,
-        "recommended_threshold": 0.6333333330837293,
-        "last_ts": 1795803426.9891474
+        "observations": 33,
+        "sample_count": 26.54322174791094,
+        "avg_score": 0.6333333324174415,
+        "failure_count": 17.695481226050802,
+        "recommended_threshold": 0.6333333331043601,
+        "last_ts": 1795806401.9041438
       }
     },
     "test-model": {
       "clarity": {
-        "observations": 10,
-        "sample_count": 9.247589709222625,
-        "avg_score": 0.7310811290304501,
-        "failure_count": 4.498826440739213,
-        "recommended_threshold": 0.6513513620067666,
-        "last_ts": 1795803427.0327284
+        "observations": 18,
+        "sample_count": 16.59884076303601,
+        "avg_score": 0.7310811098563496,
+        "failure_count": 8.075110661144508,
+        "recommended_threshold": 0.6513513577458554,
+        "last_ts": 1795806401.9531481
       }
     },
     "test-reliability-model": {
       "clarity": {
-        "observations": 6,
-        "sample_count": 5.39983177565895,
-        "avg_score": 0.7100000011314912,
-        "failure_count": 2.6999158732821855,
-        "recommended_threshold": 0.6500000002694026,
-        "last_ts": 1795803426.8677201
+        "observations": 14,
+        "sample_count": 12.570050293572558,
+        "avg_score": 0.7100000013369052,
+        "failure_count": 6.285025106774455,
+        "recommended_threshold": 0.6500000003183107,
+        "last_ts": 1795806401.8065758
       }
     }
   },
   "rag_model_stats": {
     "test-reliability-model": {
-      "observations": 3,
-      "hallucination_count": 3.0,
-      "grounding_failures": 3.0,
+      "observations": 7,
+      "hallucination_count": 7.0,
+      "grounding_failures": 7.0,
       "citation_failures": 0.0,
       "tool_failures": 0.0,
-      "last_ts": 1795803426.8589544
+      "last_ts": 1795806401.7951458
     }
   },
   "rag_domain_stats": {
     "general": {
-      "observations": 3,
-      "grounding_failures": 3.0,
+      "observations": 7,
+      "grounding_failures": 7.0,
       "citation_failures": 0.0,
-      "last_ts": 1795803426.8589582
+      "last_ts": 1795806401.7951493
     }
   },
   "failure_type_stats": {
     "clarity": {
-      "count": 44.0,
-      "last_ts": 1795803427.0136456
+      "count": 60.0,
+      "last_ts": 1795806401.9291105
     }
   },
   "model_failure_type_stats": {
     "test": {
       "clarity": {
-        "count": 36.0,
-        "last_ts": 1795803426.9881883
+        "count": 44.0,
+        "last_ts": 1795806401.9029052
       }
     },
     "test-model": {
       "clarity": {
-        "count": 5.0,
-        "last_ts": 1795803427.0136483
+        "count": 9.0,
+        "last_ts": 1795806401.9291131
       }
     },
     "test-reliability-model": {
       "clarity": {
-        "count": 3.0,
-        "last_ts": 1795803426.8609822
+        "count": 7.0,
+        "last_ts": 1795806401.7977204
       }
     }
   },
   "failure_type_repair_stats": {
     "clarity": {
-      "attempts": 17.1,
-      "successes": 17.1,
-      "last_ts": 1795803426.9723694
+      "attempts": 24.29999999999999,
+      "successes": 24.29999999999999,
+      "last_ts": 1795806401.8848963
     }
   },
   "model_repair_stats": {
     "test": {
-      "attempts": 14.400000000000004,
-      "successes": 14.400000000000004,
-      "last_ts": 1795803426.9723635
+      "attempts": 18.0,
+      "successes": 18.0,
+      "last_ts": 1795806401.8848915
     },
     "test-reliability-model": {
-      "attempts": 2.7,
-      "successes": 2.7,
-      "last_ts": 1795803426.8659117
+      "attempts": 6.300000000000001,
+      "successes": 6.300000000000001,
+      "last_ts": 1795806401.8046021
     }
   }
 }
