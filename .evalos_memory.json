@@ -2,14 +2,14 @@
   "memory_version": 2,
   "model_stats": {
     "test": {
-      "observations": 76,
-      "evaluations": 68.39999999999995,
-      "failed_criteria_total": 46.799999999999955,
-      "criteria_total": 68.39999999999995,
+      "observations": 79,
+      "evaluations": 71.09999999999997,
+      "failed_criteria_total": 48.59999999999995,
+      "criteria_total": 71.09999999999997,
       "criterion_failures": {
         "clarity": {
-          "count": 46.799999999999955,
-          "last_ts": 1795806401.904138
+          "count": 48.59999999999995,
+          "last_ts": 1795806596.7056608
         }
       }
     },
@@ -38,47 +38,47 @@
       }
     },
     "fake-model": {
-      "observations": 24,
-      "evaluations": 22.699999999999992,
+      "observations": 27,
+      "evaluations": 25.54999999999999,
       "failed_criteria_total": 0.0,
-      "criteria_total": 22.699999999999992,
+      "criteria_total": 25.54999999999999,
       "criterion_failures": {}
     },
     "test-model": {
-      "observations": 18,
-      "evaluations": 16.65,
-      "failed_criteria_total": 8.100000000000001,
-      "criteria_total": 16.65,
+      "observations": 20,
+      "evaluations": 18.499999999999996,
+      "failed_criteria_total": 9.000000000000002,
+      "criteria_total": 18.499999999999996,
       "criterion_failures": {
         "clarity": {
-          "count": 8.100000000000001,
-          "last_ts": 1795806401.9299405
+          "count": 9.000000000000002,
+          "last_ts": 1795806596.7362137
         }
       }
     },
     "test-reliability-model": {
-      "observations": 14,
-      "evaluations": 12.600000000000003,
-      "failed_criteria_total": 6.300000000000001,
-      "criteria_total": 12.600000000000003,
+      "observations": 16,
+      "evaluations": 14.400000000000004,
+      "failed_criteria_total": 7.200000000000001,
+      "criteria_total": 14.400000000000004,
       "criterion_failures": {
         "clarity": {
-          "count": 6.300000000000001,
-          "last_ts": 1795806401.7986858
+          "count": 7.200000000000001,
+          "last_ts": 1795806596.6057234
         }
       }
     }
   },
   "domain_stats": {
     "general": {
-      "observations": 134,
-      "evaluations": 121.95000000000026,
-      "failed_criteria_total": 64.39999999999993,
-      "criteria_total": 126.75000000000028,
+      "observations": 144,
+      "evaluations": 131.1500000000003,
+      "failed_criteria_total": 67.99999999999996,
+      "criteria_total": 135.95000000000027,
       "criterion_failures": {
         "clarity": {
-          "count": 61.19999999999993,
-          "last_ts": 1795806401.9299438
+          "count": 64.79999999999993,
+          "last_ts": 1795806596.7362201
         },
         "Drift Distance": {
           "count": 0.8,
@@ -101,26 +101,26 @@
   },
   "repair_stats": {
     "simplify wording and structure": {
-      "observations": 31,
-      "attempts": 27.899999999999984,
-      "successes": 27.899999999999984,
+      "observations": 33,
+      "attempts": 29.69999999999998,
+      "successes": 29.69999999999998,
       "success_rate": 1.0,
-      "last_success_ts": 1795806401.8834841,
-      "last_attempt_ts": 1795806401.8834832
+      "last_success_ts": 1795806596.6872544,
+      "last_attempt_ts": 1795806596.6872537
     },
     "rewrite": {
-      "observations": 7,
-      "attempts": 2.52,
+      "observations": 8,
+      "attempts": 2.88,
       "successes": 0.0,
       "success_rate": 0.0,
       "last_success_ts": null,
-      "last_attempt_ts": 1795806401.9347157
+      "last_attempt_ts": 1795806596.7407506
     }
   },
   "section_stats": {
     "s1": {
       "stable_after_attempt": 1,
-      "rollback_count": 7,
+      "rollback_count": 8,
       "last_failed_attempt": 1,
       "last_stable_attempt": 1
     },
@@ -169,12 +169,12 @@
   },
   "threshold_stats": {
     "clarity": {
-      "observations": 116,
-      "sample_count": 65.89064140645738,
-      "avg_score": 0.7086121490966494,
-      "failure_count": 33.85611504111557,
-      "recommended_threshold": 0.6486177182093759,
-      "last_ts": 1795806401.9531481
+      "observations": 125,
+      "sample_count": 74.11942062658109,
+      "avg_score": 0.7126522470247455,
+      "failure_count": 37.44521143704447,
+      "recommended_threshold": 0.6494798918819183,
+      "last_ts": 1795806596.7568188
     },
     "Drift Distance": {
       "observations": 1,
@@ -217,25 +217,16 @@
       "last_ts": null
     },
     "accuracy": {
-      "observations": 16,
-      "sample_count": 9.649364660887572,
-      "avg_score": 0.8993780241933806,
+      "observations": 17,
+      "sample_count": 10.596256835355941,
+      "avg_score": 0.8994337869995744,
       "failure_count": 0.0,
-      "recommended_threshold": 0.719937802419338,
-      "last_ts": 1795806401.4864576
+      "recommended_threshold": 0.7199433786999574,
+      "last_ts": 1795806596.3091948
     }
   },
   "threshold_history": {
     "clarity": [
-      0.6454196033844675,
-      0.6465753846574149,
-      0.6456593986360603,
-      0.6467074886652743,
-      0.6458236682705707,
-      0.6449726747574167,
-      0.6460306241945396,
-      0.6452071870752207,
-      0.6461701438714607,
       0.6471505473104626,
       0.6480958773935253,
       0.6472944356391406,
@@ -251,7 +242,16 @@
       0.6492306153691741,
       0.6485387492472048,
       0.6478660599774286,
-      0.6486177182093759
+      0.6486177182093759,
+      0.6479623892506479,
+      0.6486544867683735,
+      0.649365338412053,
+      0.6500567761195224,
+      0.6494174762283953,
+      0.6500553441830688,
+      0.6494319850147608,
+      0.6488239607251429,
+      0.6494798918819183
     ],
     "Drift Distance": [
       0.6224999999999999
@@ -284,120 +284,121 @@
       0.7199117409122001,
       0.719922556004772,
       0.7199310102334794,
-      0.719937802419338
+      0.719937802419338,
+      0.7199433786999574
     ]
   },
   "model_threshold_stats": {
     "fake-model": {
       "accuracy": {
-        "observations": 11,
-        "sample_count": 9.339278306857729,
-        "avg_score": 0.8999999999999999,
+        "observations": 12,
+        "sample_count": 10.286270352594512,
+        "avg_score": 0.9,
         "failure_count": 0.0,
         "recommended_threshold": 0.72,
-        "last_ts": 1795806401.4864576
+        "last_ts": 1795806596.3091948
       },
       "clarity": {
-        "observations": 8,
-        "sample_count": 7.5978169064754555,
-        "avg_score": 0.9499999999999997,
+        "observations": 10,
+        "sample_count": 9.495370027084531,
+        "avg_score": 0.95,
         "failure_count": 0.0,
         "recommended_threshold": 0.725,
-        "last_ts": 1795806401.8565593
+        "last_ts": 1795806596.661469
       }
     },
     "test": {
       "clarity": {
-        "observations": 33,
-        "sample_count": 26.54322174791094,
-        "avg_score": 0.6333333324174415,
-        "failure_count": 17.695481226050802,
-        "recommended_threshold": 0.6333333331043601,
-        "last_ts": 1795806401.9041438
+        "observations": 36,
+        "sample_count": 29.23467369799533,
+        "avg_score": 0.6333333324496607,
+        "failure_count": 19.489782529914958,
+        "recommended_threshold": 0.633333333112415,
+        "last_ts": 1795806596.705672
       }
     },
     "test-model": {
       "clarity": {
-        "observations": 18,
-        "sample_count": 16.59884076303601,
-        "avg_score": 0.7310811098563496,
-        "failure_count": 8.075110661144508,
-        "recommended_threshold": 0.6513513577458554,
-        "last_ts": 1795806401.9531481
+        "observations": 20,
+        "sample_count": 18.443495172841036,
+        "avg_score": 0.731081107354015,
+        "failure_count": 8.972510088355403,
+        "recommended_threshold": 0.6513513571897811,
+        "last_ts": 1795806596.7568188
       }
     },
     "test-reliability-model": {
       "clarity": {
-        "observations": 14,
-        "sample_count": 12.570050293572558,
-        "avg_score": 0.7100000013369052,
-        "failure_count": 6.285025106774455,
-        "recommended_threshold": 0.6500000003183107,
-        "last_ts": 1795806401.8065758
+        "observations": 16,
+        "sample_count": 14.36600212873145,
+        "avg_score": 0.7100000013135745,
+        "failure_count": 7.183001019435212,
+        "recommended_threshold": 0.6500000003127558,
+        "last_ts": 1795806596.612356
       }
     }
   },
   "rag_model_stats": {
     "test-reliability-model": {
-      "observations": 7,
-      "hallucination_count": 7.0,
-      "grounding_failures": 7.0,
+      "observations": 8,
+      "hallucination_count": 8.0,
+      "grounding_failures": 8.0,
       "citation_failures": 0.0,
       "tool_failures": 0.0,
-      "last_ts": 1795806401.7951458
+      "last_ts": 1795806596.6025667
     }
   },
   "rag_domain_stats": {
     "general": {
-      "observations": 7,
-      "grounding_failures": 7.0,
+      "observations": 8,
+      "grounding_failures": 8.0,
       "citation_failures": 0.0,
-      "last_ts": 1795806401.7951493
+      "last_ts": 1795806596.6025705
     }
   },
   "failure_type_stats": {
     "clarity": {
-      "count": 60.0,
-      "last_ts": 1795806401.9291105
+      "count": 64.0,
+      "last_ts": 1795806596.735201
     }
   },
   "model_failure_type_stats": {
     "test": {
       "clarity": {
-        "count": 44.0,
-        "last_ts": 1795806401.9029052
+        "count": 46.0,
+        "last_ts": 1795806596.7044964
       }
     },
     "test-model": {
       "clarity": {
-        "count": 9.0,
-        "last_ts": 1795806401.9291131
+        "count": 10.0,
+        "last_ts": 1795806596.7352033
       }
     },
     "test-reliability-model": {
       "clarity": {
-        "count": 7.0,
-        "last_ts": 1795806401.7977204
+        "count": 8.0,
+        "last_ts": 1795806596.6046395
       }
     }
   },
   "failure_type_repair_stats": {
     "clarity": {
-      "attempts": 24.29999999999999,
-      "successes": 24.29999999999999,
-      "last_ts": 1795806401.8848963
+      "attempts": 26.099999999999987,
+      "successes": 26.099999999999987,
+      "last_ts": 1795806596.688533
     }
   },
   "model_repair_stats": {
     "test": {
-      "attempts": 18.0,
-      "successes": 18.0,
-      "last_ts": 1795806401.8848915
+      "attempts": 18.9,
+      "successes": 18.9,
+      "last_ts": 1795806596.6885257
     },
     "test-reliability-model": {
-      "attempts": 6.300000000000001,
-      "successes": 6.300000000000001,
-      "last_ts": 1795806401.8046021
+      "attempts": 7.200000000000001,
+      "successes": 7.200000000000001,
+      "last_ts": 1795806596.6102445
     }
   }
 }
