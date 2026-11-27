@@ -77,7 +77,9 @@ def load_run(path: str) -> BenchmarkRun:
     return BenchmarkRun.model_validate(payload)
 
 
-def replay(run_path: str) -> BenchmarkRun:
+def replay(run_path: str, *, render_charts: bool | None = None) -> BenchmarkRun:
     run = load_run(run_path)
+    if render_charts is not None:
+        run.config.render_charts = render_charts
     export_reports(run)
     return run

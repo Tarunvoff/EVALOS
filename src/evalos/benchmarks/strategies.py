@@ -16,7 +16,7 @@ from evalos.rag.agent_eval import AgentReliabilityEvaluator
 from evalos.rag.citation import CitationEvaluator
 from evalos.rag.grounding import GroundingEvaluator
 from evalos.rag.hallucination import HallucinationDetector
-from evalos.rag.retriever import normalize_documents
+from evalos.rag.retriever import CitationMapping, normalize_documents
 from evalos.rag.validation import validate_agent_trace
 from evalos.types import EvaluationResult, Usage
 
@@ -78,18 +78,19 @@ class _BaseStrategy(BenchmarkStrategy):
         hallucination_rate = 0.0
         citation_precision = 0.0
         tool_correctness = 0.0
+        citations = _normalize_citations(case.citations)
         if documents:
             grounding = self._grounding.evaluate(
                 retrieved_documents=documents,
                 generated_response=text,
-                citations=case.citations,
+                citations=citations,
                 claim_map=case.claim_map,
                 dependencies=case.claim_dependencies,
             )
             hallucination = self._hallucination.evaluate(grounding=grounding)
             citation = self._citation.evaluate(
                 retrieved_documents=documents,
-                citations=case.citations,
+                citations=citations,
                 grounding=grounding,
                 claim_map=case.claim_map,
             )
@@ -274,11 +275,12 @@ class EvalOSStrategy(_BaseStrategy):
             evaluation_strictness=self._config.strictness,
         )
         start = time.perf_counter()
+        citations = _normalize_citations(case.citations)
         response = await pipeline.generate(
             query=case.prompt,
             optimize_for=case.optimize_for,
             retrieved_documents=case.retrieved_documents,
-            citations=case.citations,
+            citations=citations,
             agent_trace=case.agent_trace,
             claim_map=case.claim_map,
             claim_dependencies=case.claim_dependencies,
@@ -343,11 +345,40 @@ def _extract_text_and_usage(response: dict) -> tuple[str, Usage]:
     )
 
 
+def _normalize_citations(
+    citations: list[dict[str, Any] | CitationMapping] | None,
+) -> list[CitationMapping] | None:
+    if not citations:
+        return None
+    normalized: list[CitationMapping] = []
+    for item in citations:
+        if isinstance(item, CitationMapping):
+            normalized.append(item)
+        elif isinstance(item, dict):
+            normalized.append(CitationMapping.model_validate(item))
+    return normalized
+
+
 def _build_provider(config: BenchmarkConfig) -> BaseProvider:
     retry = RetryConfig(max_attempts=1)
     provider = ProviderRegistry.get(config.provider)
     return ResilientProvider(provider, timeout_s=30.0, retry=retry)
 
 
+ALLOWED_STRATEGIES: set[StrategyName] = {"vanilla", "retry", "best_of_n", "evalos"}
+
+
 def ensure_strategy_names(items: Iterable[str]) -> list[StrategyName]:
-    return [item.strip() for item in items if item.strip()]
+    names: list[StrategyName] = []
+    for item in items:
+        cleaned = item.strip()
+        if not cleaned:
+            continue
+        if cleaned not in ALLOWED_STRATEGIES:
+            raise ValueError(
+                f"Unknown benchmark strategy: '{cleaned}'. "
+                f"Supported strategies are: {sorted(ALLOWED_STRATEGIES)}"
+            )
+        names.append(cleaned)  # type: ignore[arg-type]
+    return names
+

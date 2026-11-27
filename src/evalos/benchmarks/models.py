@@ -33,6 +33,7 @@ class BenchmarkConfig(BaseModel):
     output_dir: str = "benchmarks/reports"
     run_id: str | None = None
     strictness: str = "balanced"
+    render_charts: bool = False
 
 
 class BenchmarkMetrics(BaseModel):

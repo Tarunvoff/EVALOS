@@ -22,6 +22,9 @@ def run(
     retry_attempts: int = typer.Option(2, "--retry-attempts"),
     max_repairs: int = typer.Option(2, "--max-repairs"),
     output_dir: str = typer.Option("benchmarks/reports", "--output-dir"),
+    charts: bool = typer.Option(
+        False, "--charts", help="Render benchmark charts (requires evalos[bench])"
+    ),
 ) -> None:
     config = BenchmarkConfig(
         model=model,
@@ -31,6 +34,7 @@ def run(
         retry_attempts=retry_attempts,
         max_repairs=max_repairs,
         output_dir=output_dir,
+        render_charts=charts,
     )
 
     async def _run() -> None:
@@ -41,5 +45,14 @@ def run(
 
 
 @app.command()
-def replay_run(path: str = typer.Option(..., "--run")) -> None:
-    replay(path)
+def replay_run(
+    path: str = typer.Option(..., "--run"),
+    charts: bool = typer.Option(
+        False, "--charts", help="Render benchmark charts (requires evalos[bench])"
+    ),
+) -> None:
+    replay(path, render_charts=charts)
+
+
+if __name__ == "__main__":
+    app()

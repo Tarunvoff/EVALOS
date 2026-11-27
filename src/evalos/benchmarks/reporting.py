@@ -11,7 +11,7 @@ from evalos.benchmarks.charts import render_charts
 from evalos.benchmarks.models import BenchmarkRun, StrategyRun
 
 
-def export_reports(run: BenchmarkRun) -> Path:
+def export_reports(run: BenchmarkRun, *, render_visualizations: bool | None = None) -> Path:
     output_dir = _resolve_output_dir(run)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -23,7 +23,14 @@ def export_reports(run: BenchmarkRun) -> Path:
 
     _write_csv(output_dir / "benchmark_results.csv", run.results)
     _write_markdown(output_dir / "summary.md", run)
-    render_charts(output_dir, run)
+
+    should_render = (
+        render_visualizations
+        if render_visualizations is not None
+        else getattr(run.config, "render_charts", False)
+    )
+    if should_render:
+        render_charts(output_dir, run)
     return output_dir
 
 
