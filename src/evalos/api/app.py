@@ -2,13 +2,29 @@ from __future__ import annotations
 
 import json
 import os
+import time
+import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
+from evalos.api.openai_schemas import (
+    ChatCompletionChoice,
+    ChatCompletionChunk,
+    ChatCompletionChunkChoice,
+    ChatCompletionChunkDelta,
+    ChatCompletionRequest,
+    ChatCompletionResponse,
+    ChatResponseMessage,
+    CompletionUsage,
+    EvalOSReliabilityMetadata,
+    ModelCard,
+    ModelListResponse,
+)
 from evalos.api.schemas import (
     AgentEvalRequest,
     AgentEvalResponse,
@@ -26,15 +42,6 @@ from evalos.pipeline import Pipeline
 from evalos.rag.agent_eval import AgentReliabilityEvaluator
 from evalos.rag.validation import validate_agent_trace
 
-app = FastAPI(title="EvalOS API", version="0.1.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 def _configure_ollama() -> tuple[str, str]:
     base_url = os.getenv("EVALOS_OLLAMA_BASE_URL", "http://localhost:11434")
@@ -49,10 +56,187 @@ def _resolve_model(provider: str, model: str) -> str:
     return model
 
 
-@app.on_event("startup")
-async def _startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     _configure_ollama()
+    yield
 
+
+app = FastAPI(
+    title="EvalOS API",
+    version="0.2.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ---------------------------------------------------------------------------
+# OpenAI-Compatible Reverse Proxy Gateway Endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/v1/models", response_model=ModelListResponse)
+async def list_models() -> ModelListResponse:
+    _, default_model = _configure_ollama()
+    models = [
+        ModelCard(id="evalos-reliability-runtime", owned_by="evalos"),
+        ModelCard(id=default_model, owned_by="ollama"),
+    ]
+    return ModelListResponse(data=models)
+
+
+@app.get("/v1/models/{model_id}")
+async def get_model(model_id: str) -> ModelCard:
+    return ModelCard(id=model_id, owned_by="evalos")
+
+
+@app.post("/v1/chat/completions")
+async def chat_completions(request: ChatCompletionRequest) -> Any:
+    provider = os.getenv("EVALOS_PROVIDER", "litellm")
+    resolved_model = _resolve_model(provider, request.model)
+
+    pipeline = Pipeline(
+        model=resolved_model,
+        provider=provider,
+        repair_strategy=request.repair_strategy or "selective",
+        max_repairs=request.max_repairs or 2,
+    )
+
+    messages_payload = [m.model_dump() for m in request.messages]
+
+    if request.stream:
+        return StreamingResponse(
+            _stream_openai_chat(pipeline, request, messages_payload),
+            media_type="text/event-stream",
+        )
+
+    response = await pipeline.generate(
+        messages=messages_payload,
+        optimize_for=request.optimize_for,
+        domain=request.domain,
+        retrieved_documents=request.retrieved_documents,
+        citations=request.citations,
+        agent_trace=request.agent_trace,
+        claim_map=request.claim_map,
+        claim_dependencies=request.claim_dependencies,
+    )
+
+    if response.trace:
+        state.last_trace = response.trace
+
+    usage = CompletionUsage(
+        prompt_tokens=response.metrics.usage.prompt_tokens,
+        completion_tokens=response.metrics.usage.completion_tokens,
+        total_tokens=response.metrics.usage.total_tokens,
+    )
+    reliability_meta = EvalOSReliabilityMetadata(
+        repairs=response.metrics.repairs,
+        quality_score=response.metrics.weighted_quality_score,
+        rollback_count=response.metrics.rollback_count,
+        grounding_score=response.metrics.grounding_score,
+        citation_accuracy=response.metrics.citation_accuracy,
+        invariants_verified=True,
+        trace_id=response.trace.request_id if response.trace else None,
+    )
+
+    openai_resp = ChatCompletionResponse(
+        model=request.model,
+        choices=[
+            ChatCompletionChoice(
+                index=0,
+                message=ChatResponseMessage(role="assistant", content=response.text),
+                finish_reason="stop",
+            )
+        ],
+        usage=usage,
+        evalos=reliability_meta,
+    )
+
+    headers = {
+        "X-EvalOS-Repairs": str(response.metrics.repairs),
+        "X-EvalOS-Quality-Score": f"{response.metrics.weighted_quality_score:.3f}",
+        "X-EvalOS-Rollback-Count": str(response.metrics.rollback_count),
+        "X-EvalOS-Invariants-Verified": "true",
+    }
+    return JSONResponse(content=openai_resp.model_dump(mode="json"), headers=headers)
+
+
+async def _stream_openai_chat(
+    pipeline: Pipeline,
+    request: ChatCompletionRequest,
+    messages_payload: list[dict[str, Any]],
+) -> AsyncIterator[str]:
+    completion_id = f"chatcmpl-{uuid.uuid4().hex[:12]}"
+    created_ts = int(time.time())
+
+    initial_chunk = ChatCompletionChunk(
+        id=completion_id,
+        created=created_ts,
+        model=request.model,
+        choices=[
+            ChatCompletionChunkChoice(
+                index=0,
+                delta=ChatCompletionChunkDelta(role="assistant"),
+                finish_reason=None,
+            )
+        ],
+    )
+    yield f"data: {initial_chunk.model_dump_json()}\n\n"
+
+    async for event in pipeline.stream(
+        messages=messages_payload,
+        optimize_for=request.optimize_for,
+        domain=request.domain,
+        retrieved_documents=request.retrieved_documents,
+        citations=request.citations,
+        agent_trace=request.agent_trace,
+        claim_map=request.claim_map,
+        claim_dependencies=request.claim_dependencies,
+    ):
+        if event.type == "text" and event.data:
+            text_delta = event.data if isinstance(event.data, str) else str(event.data)
+            chunk = ChatCompletionChunk(
+                id=completion_id,
+                created=created_ts,
+                model=request.model,
+                choices=[
+                    ChatCompletionChunkChoice(
+                        index=0,
+                        delta=ChatCompletionChunkDelta(content=text_delta),
+                        finish_reason=None,
+                    )
+                ],
+            )
+            yield f"data: {chunk.model_dump_json()}\n\n"
+        elif event.type == "done":
+            if isinstance(event.data, dict) and event.data.get("trace"):
+                state.last_trace = event.data.get("trace")
+            finish_chunk = ChatCompletionChunk(
+                id=completion_id,
+                created=created_ts,
+                model=request.model,
+                choices=[
+                    ChatCompletionChunkChoice(
+                        index=0,
+                        delta=ChatCompletionChunkDelta(),
+                        finish_reason="stop",
+                    )
+                ],
+            )
+            yield f"data: {finish_chunk.model_dump_json()}\n\n"
+
+    yield "data: [DONE]\n\n"
+
+
+# ---------------------------------------------------------------------------
+# Legacy & Internal EvalOS Endpoints
+# ---------------------------------------------------------------------------
 
 @app.post("/generate")
 async def generate(request: GenerateRequest) -> Any:

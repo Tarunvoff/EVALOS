@@ -49,6 +49,10 @@ class ProviderRegistry:
     _providers: dict[str, type[BaseProvider]] = {}
 
     @classmethod
+    def register(cls, name: str, provider_cls: type[BaseProvider]) -> None:
+        cls._providers[name] = provider_cls
+
+    @classmethod
     def get(cls, name: str) -> BaseProvider:
         provider_cls = cls._providers.get(name)
         if not provider_cls and name == "litellm":
@@ -125,7 +129,8 @@ class Pipeline:
     async def generate(
         self,
         *,
-        query: str,
+        query: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
         optimize_for: list[str],
         domain: str | None = None,
         retrieved_documents: list[dict[str, Any]] | None = None,
@@ -135,6 +140,12 @@ class Pipeline:
         claim_dependencies: list[dict[str, Any]] | None = None,
         criteria_override: list[Criterion] | None = None,
     ) -> GenerationResponse:
+        if query is None:
+            if messages:
+                user_msgs = [m.get("content", "") for m in messages if m.get("role") == "user"]
+                query = user_msgs[-1] if user_msgs else str(messages[-1].get("content", ""))
+            else:
+                query = ""
         start = time.perf_counter()
         domain_name = domain or self._config.profile
         trace = Trace.start(
@@ -195,7 +206,7 @@ class Pipeline:
 
         generation_start = time.perf_counter()
         response = await self._provider.generate(
-            model=self._generation_model(), messages=self._messages(query)
+            model=self._generation_model(), messages=messages or self._messages(query)
         )
         generation_ms = (time.perf_counter() - generation_start) * 1000.0
         latency_breakdown["generation_ms"] = generation_ms
@@ -1022,7 +1033,8 @@ class Pipeline:
     async def stream(
         self,
         *,
-        query: str,
+        query: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
         optimize_for: list[str],
         domain: str | None = None,
         retrieved_documents: list[dict[str, Any]] | None = None,
@@ -1032,6 +1044,12 @@ class Pipeline:
         claim_dependencies: list[dict[str, Any]] | None = None,
         criteria_override: list[Criterion] | None = None,
     ) -> AsyncIterator[StreamEvent]:
+        if query is None:
+            if messages:
+                user_msgs = [m.get("content", "") for m in messages if m.get("role") == "user"]
+                query = user_msgs[-1] if user_msgs else str(messages[-1].get("content", ""))
+            else:
+                query = ""
         domain_name = domain or self._config.profile
         trace = Trace.start(
             model=self._config.model,
@@ -1086,7 +1104,7 @@ class Pipeline:
 
         stream_start = time.perf_counter()
         stream = self._provider.stream(
-            model=self._generation_model(), messages=self._messages(query)
+            model=self._generation_model(), messages=messages or self._messages(query)
         )
         buffer: list[str] = []
 
