@@ -25,6 +25,7 @@ class RollbackEvent(BaseModel):
     score_after: float
     timestamp: float
     reason: str | None = None
+    violated_invariants: list[str] = Field(default_factory=list)
 
 
 class Trace(BaseModel):

@@ -12,6 +12,7 @@ from evalos.config import PipelineConfig, RetryConfig
 from evalos.criteria import CriteriaGenerator
 from evalos.errors import ProviderError
 from evalos.eval import Evaluator
+from evalos.invariants import ReliabilityInvariantChecker, RollbackDecision
 from evalos.observability.tracer import RollbackEvent, Trace
 from evalos.providers.base import BaseProvider
 from evalos.providers.resilient import ResilientProvider
@@ -117,6 +118,7 @@ class Pipeline:
             self._provider,
             model=self._config.repair_model or self._config.model,
         )
+        self._invariant_checker = ReliabilityInvariantChecker()
         self._memory = memory or Memory()
         self._logger = structlog.get_logger("evalos.pipeline")
 
@@ -743,9 +745,29 @@ class Pipeline:
                 )
                 break
 
-            if new_eval.weighted_score < current_eval.weighted_score:
+            rollback_decision = self._invariant_checker.evaluate_repair(
+                original_text=current_text,
+                repaired_text=repaired,
+                current_eval=current_eval,
+                new_eval=new_eval,
+                criteria=criteria,
+                sections=current_eval.sections,
+                retrieved_documents=normalized_docs,
+                citations=normalized_citations,
+                locked_sections=locked_sections,
+                min_improvement=min_repair_improvement,
+                allow_score_degradation=self._config.allow_score_degradation,
+                enforce_grounding=self._config.enforce_grounding_invariants,
+                enforce_citations=self._config.enforce_citation_invariants,
+                enforce_schema=self._config.enforce_schema_invariants,
+                enforce_critical=self._config.enforce_critical_criteria,
+            )
+
+            if rollback_decision.action == "rollback":
                 self._logger.info(
-                    "repair_degraded_score_rollback",
+                    "repair_invariant_rollback",
+                    reason=rollback_decision.reason,
+                    violated_invariants=rollback_decision.violated_invariants,
                     score_before=current_eval.weighted_score,
                     score_after=new_eval.weighted_score,
                 )
@@ -756,7 +778,8 @@ class Pipeline:
                         score_before=current_eval.weighted_score,
                         score_after=new_eval.weighted_score,
                         timestamp=time.time(),
-                        reason="repair_degraded_score",
+                        reason=rollback_decision.reason,
+                        violated_invariants=rollback_decision.violated_invariants,
                     )
                 )
                 trace.add_step(
@@ -765,6 +788,8 @@ class Pipeline:
                         "attempt": attempt,
                         "score_before": current_eval.weighted_score,
                         "score_after": new_eval.weighted_score,
+                        "reason": rollback_decision.reason,
+                        "violated_invariants": rollback_decision.violated_invariants,
                     },
                 )
                 rollback_weight = _evaluation_confidence(new_eval) * 0.4
@@ -781,7 +806,7 @@ class Pipeline:
                 )
                 break
 
-            if new_eval.weighted_score < current_eval.weighted_score + min_repair_improvement:
+            if rollback_decision.action == "reject":
                 trace.add_step(
                     "repair_rejected_low_gain",
                     data={
@@ -789,6 +814,7 @@ class Pipeline:
                         "score_before": current_eval.weighted_score,
                         "score_after": new_eval.weighted_score,
                         "min_improvement": min_repair_improvement,
+                        "reason": rollback_decision.reason,
                     },
                 )
                 break
@@ -857,6 +883,15 @@ class Pipeline:
                 score_after=repairs[-1].score_after,
                 token_delta=repairs[-1].token_delta,
             )
+            trace.add_step(
+                "repair_applied",
+                data={
+                    "attempt": attempt,
+                    "score_before": repairs[-1].score_before,
+                    "score_after": repairs[-1].score_after,
+                    "affected_sections": repairs[-1].failed_sections,
+                },
+            )
 
         latency_ms = (time.perf_counter() - start) * 1000.0
         latency_breakdown["total_ms"] = latency_ms
@@ -910,6 +945,7 @@ class Pipeline:
             threshold_drift=threshold_drift,
             decay_effect=_decay_effect(decay),
             rollback_frequency=rollback_count / max(1, self._config.max_repairs),
+            rollback_count=rollback_count,
             memory_confidence=_evaluation_confidence(current_eval),
             adaptation_ready=readiness.get("ready", False),
             adaptation_metrics={

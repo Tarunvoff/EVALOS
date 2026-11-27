@@ -34,3 +34,8 @@ class PipelineConfig(BaseModel):
     ensemble_enabled: bool = True
     min_criterion_confidence: float = 0.35
     min_repair_improvement: float = 0.005
+    enforce_grounding_invariants: bool = True
+    enforce_citation_invariants: bool = True
+    enforce_schema_invariants: bool = True
+    enforce_critical_criteria: bool = True
+    allow_score_degradation: bool = False
