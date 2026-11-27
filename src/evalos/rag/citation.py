@@ -39,7 +39,17 @@ class CitationEvaluator:
     ) -> CitationResult:
         citations = citations or []
         doc_lookup = {doc.id: doc.text for doc in retrieved_documents}
-        claim_lookup = claim_map or grounding.claim_map
+        claim_lookup = dict(claim_map or grounding.claim_map)
+        for support in (
+            grounding.supported_claims
+            + grounding.partial_claims
+            + grounding.unsupported_claims
+        ):
+            if support.external_claim_id and support.external_claim_id not in claim_lookup:
+                claim_lookup[support.external_claim_id] = support.claim
+            if support.canonical_claim_id and support.canonical_claim_id not in claim_lookup:
+                claim_lookup[support.canonical_claim_id] = support.claim
+
         mapping_lookup: dict[str, list[CitationMapping]] = {}
         for mapping in citations:
             mapping_lookup.setdefault(mapping.claim_id, []).append(mapping)
@@ -52,10 +62,15 @@ class CitationEvaluator:
 
         supported_claims = grounding.supported_claims + grounding.partial_claims
         for support in supported_claims:
-            if support.claim_id not in mapping_lookup:
+            has_citation = (
+                support.external_claim_id in mapping_lookup
+                or support.canonical_claim_id in mapping_lookup
+            )
+            if not has_citation:
+                primary_id = support.external_claim_id or support.canonical_claim_id
                 missing.append(
                     CitationIssue(
-                        claim_id=support.claim_id,
+                        claim_id=primary_id,
                         claim=support.claim,
                         reason="missing",
                     )
