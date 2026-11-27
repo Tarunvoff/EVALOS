@@ -65,6 +65,7 @@ class ThresholdStats(BaseModel):
     avg_score: float = 0.0
     failure_count: float = 0.0
     recommended_threshold: float | None = None
+    last_ts: float | None = None
 
 
 class RepairOutcomeStats(BaseModel):
@@ -98,6 +99,7 @@ class MemoryState(BaseModel):
     section_stats: dict[str, SectionStabilityStats] = Field(default_factory=dict)
     threshold_stats: dict[str, ThresholdStats] = Field(default_factory=dict)
     threshold_history: dict[str, list[float]] = Field(default_factory=dict)
+    model_threshold_stats: dict[str, dict[str, ThresholdStats]] = Field(default_factory=dict)
     rag_model_stats: dict[str, RagModelStats] = Field(default_factory=dict)
     rag_domain_stats: dict[str, RagDomainStats] = Field(default_factory=dict)
     failure_type_stats: dict[str, FailureStats] = Field(default_factory=dict)

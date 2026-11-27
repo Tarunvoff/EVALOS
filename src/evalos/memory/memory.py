@@ -48,6 +48,10 @@ class MemoryConfig(BaseModel):
     rag_hallucination_threshold: float = 0.25
     rag_citation_threshold: float = 0.7
     rag_tool_threshold: float = 0.7
+    min_threshold: float = 0.5
+    max_threshold: float = 0.95
+    adaptation_gain: float = 0.1
+    enable_failure_escalation: bool = False
 
     @field_validator(
         "max_threshold_delta",
@@ -409,34 +413,36 @@ class Memory:
         overrides: dict[str, float] = {}
         model_stats = self._state.model_stats.get(model)
         domain_stats = self._state.domain_stats.get(domain)
+        model_thresholds = self._state.model_threshold_stats.get(model, {})
         threshold_metrics: dict[str, dict[str, float]] = {}
         for criterion in criteria:
-            stats = self._state.threshold_stats.get(criterion.name)
+            stats = model_thresholds.get(criterion.name) or self._state.threshold_stats.get(criterion.name)
             if stats and stats.recommended_threshold is not None:
                 if stats.observations >= self._config.min_observations:
                     overrides[criterion.name] = stats.recommended_threshold
-            if model_stats:
-                failures = model_stats.criterion_failures.get(criterion.name, 0)
-                if (
-                    failures
-                    and self._decayed_failure(failures) >= 3
-                    and model_stats.observations >= self._config.min_observations
-                ):
-                    overrides[criterion.name] = max(
-                        overrides.get(criterion.name, criterion.threshold),
-                        criterion.threshold + self._config.model_threshold_boost,
-                    )
-            if domain_stats:
-                failures = domain_stats.criterion_failures.get(criterion.name, 0)
-                if (
-                    failures
-                    and self._decayed_failure(failures) >= 3
-                    and domain_stats.observations >= self._config.min_observations
-                ):
-                    overrides[criterion.name] = max(
-                        overrides.get(criterion.name, criterion.threshold),
-                        criterion.threshold + self._config.model_threshold_boost,
-                    )
+            if self._config.enable_failure_escalation:
+                if model_stats:
+                    failures = model_stats.criterion_failures.get(criterion.name, 0)
+                    if (
+                        failures
+                        and self._decayed_failure(failures) >= 3
+                        and model_stats.observations >= self._config.min_observations
+                    ):
+                        overrides[criterion.name] = max(
+                            overrides.get(criterion.name, criterion.threshold),
+                            criterion.threshold + self._config.model_threshold_boost,
+                        )
+                if domain_stats:
+                    failures = domain_stats.criterion_failures.get(criterion.name, 0)
+                    if (
+                        failures
+                        and self._decayed_failure(failures) >= 3
+                        and domain_stats.observations >= self._config.min_observations
+                    ):
+                        overrides[criterion.name] = max(
+                            overrides.get(criterion.name, criterion.threshold),
+                            criterion.threshold + self._config.model_threshold_boost,
+                        )
             if criterion.name in overrides:
                 uncapped = overrides[criterion.name]
                 capped = self._cap_delta(
@@ -445,6 +451,7 @@ class Memory:
                     self._config.max_threshold_delta,
                 )
                 capped = min(0.98, max(0.5, capped))
+                capped = min(self._config.max_threshold, max(self._config.min_threshold, capped))
                 overrides[criterion.name] = capped
                 threshold_metrics[criterion.name] = {
                     "base": criterion.threshold,
@@ -595,6 +602,8 @@ class Memory:
             domain_failure.last_ts = self._now()
 
         criteria_map = {criterion.name: criterion for criterion in criteria}
+        now_ts = self._now()
+        model_thresholds = self._state.model_threshold_stats.setdefault(model, {})
         for result in evaluation.results:
             base_threshold = criteria_map.get(result.name).threshold if result.name in criteria_map else result.threshold
             stats = self._state.threshold_stats.setdefault(result.name, ThresholdStats())
@@ -604,6 +613,26 @@ class Memory:
                 passed=result.passed,
                 base_threshold=base_threshold,
                 weight=update_weight,
+                timestamp=now_ts,
+                decay_lambda=self._config.failure_decay_lambda,
+                min_threshold=self._config.min_threshold,
+                max_threshold=self._config.max_threshold,
+                adaptation_gain=self._config.adaptation_gain,
+                enable_failure_escalation=self._config.enable_failure_escalation,
+            )
+            m_stats = model_thresholds.setdefault(result.name, ThresholdStats())
+            update_threshold_stats(
+                m_stats,
+                score=result.score,
+                passed=result.passed,
+                base_threshold=base_threshold,
+                weight=update_weight,
+                timestamp=now_ts,
+                decay_lambda=self._config.failure_decay_lambda,
+                min_threshold=self._config.min_threshold,
+                max_threshold=self._config.max_threshold,
+                adaptation_gain=self._config.adaptation_gain,
+                enable_failure_escalation=self._config.enable_failure_escalation,
             )
             history = self._state.threshold_history.setdefault(result.name, [])
             if stats.recommended_threshold is not None:

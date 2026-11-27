@@ -2,14 +2,14 @@
   "memory_version": 2,
   "model_stats": {
     "test": {
-      "observations": 31,
-      "evaluations": 27.899999999999984,
-      "failed_criteria_total": 19.799999999999997,
-      "criteria_total": 27.899999999999984,
+      "observations": 52,
+      "evaluations": 46.799999999999955,
+      "failed_criteria_total": 32.39999999999998,
+      "criteria_total": 46.799999999999955,
       "criterion_failures": {
         "clarity": {
-          "count": 19.799999999999997,
-          "last_ts": 1794166914.3082752
+          "count": 32.39999999999998,
+          "last_ts": 1795771206.8951235
         }
       }
     },
@@ -36,18 +36,25 @@
           "last_ts": 1779995757.4873023
         }
       }
+    },
+    "fake-model": {
+      "observations": 8,
+      "evaluations": 7.500000000000001,
+      "failed_criteria_total": 0.0,
+      "criteria_total": 7.500000000000001,
+      "criterion_failures": {}
     }
   },
   "domain_stats": {
     "general": {
-      "observations": 33,
-      "evaluations": 29.499999999999982,
-      "failed_criteria_total": 22.999999999999993,
-      "criteria_total": 34.299999999999976,
+      "observations": 62,
+      "evaluations": 55.89999999999997,
+      "failed_criteria_total": 35.59999999999997,
+      "criteria_total": 60.69999999999996,
       "criterion_failures": {
         "clarity": {
-          "count": 19.799999999999997,
-          "last_ts": 1794166914.308279
+          "count": 32.39999999999998,
+          "last_ts": 1795771206.8951297
         },
         "Drift Distance": {
           "count": 0.8,
@@ -70,12 +77,12 @@
   },
   "repair_stats": {
     "simplify wording and structure": {
-      "observations": 9,
-      "attempts": 8.100000000000001,
-      "successes": 8.100000000000001,
+      "observations": 16,
+      "attempts": 14.400000000000004,
+      "successes": 14.400000000000004,
       "success_rate": 1.0,
-      "last_success_ts": 1794166914.2895246,
-      "last_attempt_ts": 1794166914.2895236
+      "last_success_ts": 1795771206.8696325,
+      "last_attempt_ts": 1795771206.8696299
     }
   },
   "section_stats": {
@@ -130,75 +137,89 @@
   },
   "threshold_stats": {
     "clarity": {
-      "observations": 31,
-      "sample_count": 27.899999999999984,
-      "avg_score": 0.6161290322580649,
-      "failure_count": 19.799999999999997,
-      "recommended_threshold": 0.7826612903225807
+      "observations": 52,
+      "sample_count": 8.325878951557284,
+      "avg_score": 0.629258464164187,
+      "failure_count": 5.63540313631922,
+      "recommended_threshold": 0.6323146160410467,
+      "last_ts": 1795771206.8951318
     },
     "Drift Distance": {
       "observations": 1,
       "sample_count": 0.8,
       "avg_score": 0.4000000000000001,
       "failure_count": 0.8,
-      "recommended_threshold": 0.6224999999999999
+      "recommended_threshold": 0.6224999999999999,
+      "last_ts": null
     },
     "Grounded Consistency": {
       "observations": 1,
       "sample_count": 0.8,
       "avg_score": 0.6999999999999998,
       "failure_count": 0.8,
-      "recommended_threshold": 0.9075000000000001
+      "recommended_threshold": 0.9075000000000001,
+      "last_ts": null
     },
     "Chain Length Variance": {
       "observations": 1,
       "sample_count": 0.8,
       "avg_score": 0.6,
       "failure_count": 0.8,
-      "recommended_threshold": 0.98
+      "recommended_threshold": 0.98,
+      "last_ts": null
     },
     "Agent Agreement": {
       "observations": 1,
       "sample_count": 0.8,
       "avg_score": 0.8000000000000002,
       "failure_count": 0.0,
-      "recommended_threshold": 0.6024999999999999
+      "recommended_threshold": 0.6024999999999999,
+      "last_ts": null
     },
     "Grounding Consistency": {
       "observations": 1,
       "sample_count": 0.8,
       "avg_score": 0.6,
       "failure_count": 0.8,
-      "recommended_threshold": 0.8124999999999999
+      "recommended_threshold": 0.8124999999999999,
+      "last_ts": null
+    },
+    "accuracy": {
+      "observations": 8,
+      "sample_count": 2.2957033977797128,
+      "avg_score": 0.8972290457100074,
+      "failure_count": 0.0,
+      "recommended_threshold": 0.7197229045710007,
+      "last_ts": 1795771206.320117
     }
   },
   "threshold_history": {
     "clarity": [
-      0.7832142857142856,
-      0.7725,
-      0.7775,
-      0.7814999999999999,
-      0.7738636363636363,
-      0.7775,
-      0.7805769230769231,
-      0.7832142857142856,
-      0.7855,
-      0.7874999999999999,
-      0.789264705882353,
-      0.7841666666666666,
-      0.785921052631579,
-      0.7875,
-      0.7832142857142856,
-      0.7847727272727273,
-      0.786195652173913,
-      0.7825000000000001,
-      0.7839,
-      0.7851923076923077,
-      0.7819444444444444,
       0.7832142857142858,
       0.7843965517241379,
       0.7815,
-      0.7826612903225807
+      0.7826612903225807,
+      0.78375,
+      0.7811363636363636,
+      0.7822058823529412,
+      0.7832142857142856,
+      0.7808333333333333,
+      0.7818243243243244,
+      0.7827631578947368,
+      0.780576923076923,
+      0.7815,
+      0.7823780487804878,
+      0.7803571428571427,
+      0.7812209302325581,
+      0.6295454545454545,
+      0.6311111111292764,
+      0.6304347826005604,
+      0.6232765223969023,
+      0.6378857847034148,
+      0.6318257082612162,
+      0.6274365468868308,
+      0.6362310755775764,
+      0.6323146160410467
     ],
     "Drift Distance": [
       0.6224999999999999
@@ -214,36 +235,68 @@
     ],
     "Grounding Consistency": [
       0.8124999999999999
+    ],
+    "accuracy": [
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      0.718392857142857,
+      0.7195272889115741,
+      0.7197229045710007
     ]
+  },
+  "model_threshold_stats": {
+    "fake-model": {
+      "accuracy": {
+        "observations": 3,
+        "sample_count": 1.9670367902172494,
+        "avg_score": 0.8999999999999999,
+        "failure_count": 0.0,
+        "recommended_threshold": 0.72,
+        "last_ts": 1795771206.320117
+      }
+    },
+    "test": {
+      "clarity": {
+        "observations": 9,
+        "sample_count": 5.5905257120741165,
+        "avg_score": 0.6333333323386716,
+        "failure_count": 3.727017155284451,
+        "recommended_threshold": 0.6333333330846678,
+        "last_ts": 1795771206.8951318
+      }
+    }
   },
   "rag_model_stats": {},
   "rag_domain_stats": {},
   "failure_type_stats": {
     "clarity": {
-      "count": 14.0,
-      "last_ts": 1794166914.3073912
+      "count": 28.0,
+      "last_ts": 1795771206.893681
     }
   },
   "model_failure_type_stats": {
     "test": {
       "clarity": {
-        "count": 14.0,
-        "last_ts": 1794166914.3073936
+        "count": 28.0,
+        "last_ts": 1795771206.8936882
       }
     }
   },
   "failure_type_repair_stats": {
     "clarity": {
-      "attempts": 4.5,
-      "successes": 4.5,
-      "last_ts": 1794166914.2908938
+      "attempts": 10.800000000000002,
+      "successes": 10.800000000000002,
+      "last_ts": 1795771206.871323
     }
   },
   "model_repair_stats": {
     "test": {
-      "attempts": 4.5,
-      "successes": 4.5,
-      "last_ts": 1794166914.2908878
+      "attempts": 10.800000000000002,
+      "successes": 10.800000000000002,
+      "last_ts": 1795771206.8713179
     }
   }
 }
