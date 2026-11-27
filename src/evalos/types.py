@@ -113,6 +113,7 @@ class Metrics(BaseModel):
     threshold_drift: float = 0.0
     decay_effect: float = 0.0
     rollback_frequency: float = 0.0
+    rollback_count: int = 0
     memory_confidence: float = 0.0
     adaptation_ready: bool = False
     adaptation_metrics: dict[str, Any] = Field(default_factory=dict)
@@ -144,6 +145,8 @@ class RepairDelta(BaseModel):
     revised_text: str
     criterion: str
     strategy: str
+    start: int | None = None
+    end: int | None = None
 
 
 class RepairRecord(BaseModel):
@@ -159,6 +162,15 @@ class RepairRecord(BaseModel):
     repair_tokens: int = 0
     token_delta: int = 0
     provenance: Provenance | None = None
+
+
+class RollbackDecision(BaseModel):
+    action: Literal["accept", "reject", "rollback"]
+    reason: str
+    score_before: float
+    score_after: float
+    violated_invariants: list[str] = Field(default_factory=list)
+    details: dict[str, Any] = Field(default_factory=dict)
 
 
 class GenerationResponse(BaseModel):

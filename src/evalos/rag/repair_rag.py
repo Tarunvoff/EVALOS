@@ -48,14 +48,17 @@ class RAGRepairEngine:
     ) -> RAGRepairResult:
         actions: list[RAGRepairAction] = []
         if self._provider and (grounding.unsupported_claims or citation_eval.missing_citations):
-            actions = await self._llm_actions(
-                response_text=response_text,
-                retrieved_documents=retrieved_documents,
-                grounding=grounding,
-                hallucination=hallucination,
-                citations=citations or [],
-                citation_eval=citation_eval,
-            )
+            try:
+                actions = await self._llm_actions(
+                    response_text=response_text,
+                    retrieved_documents=retrieved_documents,
+                    grounding=grounding,
+                    hallucination=hallucination,
+                    citations=citations or [],
+                    citation_eval=citation_eval,
+                )
+            except Exception:
+                actions = []
         if not actions:
             actions = _fallback_actions(grounding, citation_eval)
         updated = _apply_actions(response_text, actions)
@@ -141,22 +144,39 @@ def _apply_actions(text: str, actions: list[RAGRepairAction]) -> str:
 
 
 def _remove_sentence(text: str, sentence: str) -> str:
-    pattern = re.escape(sentence)
-    updated = re.sub(rf"\s*{pattern}\s*", " ", text, count=1)
-    return _normalize_spaces(updated)
+    if not sentence or sentence not in text:
+        return text
+    idx = text.find(sentence)
+    if idx == -1:
+        return text
+    before = text[:idx]
+    after = text[idx + len(sentence):]
+    # Clean up excess spaces between before and after while preserving newlines
+    if before.endswith(" ") and after.startswith(" "):
+        after = after.lstrip(" ")
+    elif after.startswith("\n") and before.endswith("\n"):
+        after = after[1:]
+    return (before + after).strip()
 
 
 def _replace_once(text: str, original: str, revised: str) -> str:
-    return text.replace(original, revised, 1)
+    if not original or original not in text:
+        return text
+    idx = text.find(original)
+    if idx == -1:
+        return text
+    return text[:idx] + revised + text[idx + len(original):]
 
 
 def _append_citation(text: str, claim: str, citations: list[str]) -> str:
-    if not citations:
+    if not citations or not claim or claim not in text:
         return text
     citation_text = " ".join(f"[doc:{cid}]" for cid in citations)
+    if citation_text in text:
+        return text
     revised = f"{claim} {citation_text}"
     return _replace_once(text, claim, revised)
 
 
 def _normalize_spaces(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"[ \t]+", " ", text).strip()
