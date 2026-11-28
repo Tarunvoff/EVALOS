@@ -1,15 +1,43 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Shell from "@/components/Shell";
 import Panel from "@/components/Panel";
-
-const spans = [
-  "Fictional treaty signed in 2032",
-  "Claimed clinical trial success for Zorvexil",
-  "Unsupported market share statistic",
-];
+import { fetchDashboardMetrics, subscribeDashboardStream } from "@/lib/api";
 
 export default function HallucinationInspectorPage() {
+  const [hallucination, setHallucination] = useState<Record<string, unknown> | null>(null);
+  const [finalText, setFinalText] = useState<string>("");
+
+  const loadLatest = async () => {
+    const metrics = await fetchDashboardMetrics();
+    const trace = metrics?.last_trace;
+    if (trace && typeof trace === "object") {
+      if (trace.hallucination && typeof trace.hallucination === "object") {
+        setHallucination(trace.hallucination as Record<string, unknown>);
+      }
+      if (typeof trace.final_text === "string") {
+        setFinalText(trace.final_text);
+      }
+    }
+  };
+
+  useEffect(() => {
+    loadLatest();
+    const unsub = subscribeDashboardStream(() => {
+      loadLatest();
+    });
+    return unsub;
+  }, []);
+
+  const spans = Array.isArray(hallucination?.hallucinated_spans)
+    ? (hallucination.hallucinated_spans as string[])
+    : [];
+  const rate =
+    typeof hallucination?.hallucination_rate === "number"
+      ? hallucination.hallucination_rate
+      : null;
+
   return (
     <Shell
       title="Hallucination Inspector"
@@ -21,11 +49,17 @@ export default function HallucinationInspectorPage() {
           description="Claims flagged as unsupported by grounding analysis."
         >
           <div className="space-y-2 text-sm text-slate-300">
-            {spans.map((span) => (
-              <div key={span} className="rounded-xl border border-white/10 bg-white/5 p-3">
-                {span}
+            {spans.length > 0 ? (
+              spans.map((span, idx) => (
+                <div key={idx} className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3">
+                  {span}
+                </div>
+              ))
+            ) : (
+              <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-slate-400">
+                No hallucinated spans detected in the latest trace.
               </div>
-            ))}
+            )}
           </div>
         </Panel>
         <Panel
@@ -34,39 +68,23 @@ export default function HallucinationInspectorPage() {
         >
           <div className="space-y-3 text-sm text-slate-300">
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              Hallucination rate: 0.31 (high)
+              Hallucination rate:{" "}
+              {rate !== null ? `${(rate * 100).toFixed(1)}%` : "N/A"}
             </div>
             <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              Unsupported claims: 3 / 9
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              Repair applied: yes (RAG repair engine)
+              Flagged spans: {spans.length}
             </div>
           </div>
         </Panel>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6">
         <Panel
-          title="Overlay Preview"
-          description="Visual highlight of hallucinated spans inside the response."
+          title="Latest Verified Output"
+          description="Final text delivered after EvalOS grounding and selective repair."
         >
-          <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-sm text-slate-200">
-            The treaty was signed in <span className="bg-red-500/30 px-1">2032</span>
-            , enabling a new Mars colony framework.
-          </div>
-        </Panel>
-        <Panel
-          title="Repair Suggestions"
-          description="Targeted fixes recommended by EvalOS."
-        >
-          <div className="space-y-2 text-sm text-slate-300">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              Remove unsupported timeline claims unless provided in documents.
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-              Add citations for any factual statements.
-            </div>
+          <div className="rounded-xl border border-white/10 bg-black/60 p-4 text-sm text-slate-200 whitespace-pre-wrap">
+            {finalText || "No trace recorded yet. Run a prompt in Playground."}
           </div>
         </Panel>
       </div>
