@@ -39,6 +39,13 @@ class BenchmarkRunResponse(BaseModel):
 class DashboardMetricsResponse(BaseModel):
     benchmark_summary: dict[str, Any] | None = None
     last_trace: dict[str, Any] | None = None
+    trace_count: int = 0
+    avg_quality_score: float | None = None
+    total_repairs: int = 0
+    total_rollbacks: int = 0
+    recent_traces: list[dict[str, Any]] = Field(default_factory=list)
+    model_breakdown: list[dict[str, Any]] = Field(default_factory=list)
+    last_benchmark_results: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class AgentEvalRequest(BaseModel):

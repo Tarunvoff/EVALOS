@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
@@ -34,7 +35,7 @@ from evalos.api.schemas import (
     GenerateRequest,
     TraceResponse,
 )
-from evalos.api.state import state
+from evalos.api.state import state, summarize_trace
 from evalos.benchmarks.models import BenchmarkConfig
 from evalos.benchmarks.reporting import export_reports
 from evalos.benchmarks.runner import BenchmarkRunner, load_run
@@ -128,7 +129,7 @@ async def chat_completions(request: ChatCompletionRequest) -> Any:
     )
 
     if response.trace:
-        state.last_trace = response.trace
+        state.record_trace(response.trace)
 
     usage = CompletionUsage(
         prompt_tokens=response.metrics.usage.prompt_tokens,
@@ -264,7 +265,7 @@ async def generate(request: GenerateRequest) -> Any:
         claim_dependencies=request.claim_dependencies,
     )
     if response.trace:
-        state.last_trace = response.trace
+        state.record_trace(response.trace)
     return response.model_dump(mode="json")
 
 
@@ -284,7 +285,7 @@ async def _stream_generate(pipeline: Pipeline, request: GenerateRequest) -> Asyn
             payload = payload.model_dump(mode="json")
         yield f"event: {event.type}\n" f"data: {json.dumps(payload)}\n\n"
         if event.type == "done" and isinstance(payload, dict) and payload.get("trace"):
-            state.last_trace = payload.get("trace")
+            state.record_trace(payload["trace"])
 
 
 @app.post("/trace", response_model=TraceResponse)
@@ -307,7 +308,7 @@ async def trace(request: GenerateRequest) -> TraceResponse:
     )
     if not response.trace:
         raise HTTPException(status_code=500, detail="Trace not available")
-    state.last_trace = response.trace
+    state.record_trace(response.trace)
     return TraceResponse(trace=response.trace.model_dump(mode="json"))
 
 
@@ -342,16 +343,99 @@ async def benchmark_results(run: str) -> Any:
     return run_data.model_dump(mode="json")
 
 
+@app.get("/traces")
+async def list_traces(limit: int = 50) -> dict[str, Any]:
+    traces = [summarize_trace(t) for t in reversed(state.trace_history)]
+    return {"traces": traces[:limit]}
+
+
+@app.get("/traces/{request_id}", response_model=TraceResponse)
+async def get_trace(request_id: str) -> TraceResponse:
+    found = state.get_trace(request_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="Trace not found")
+    return TraceResponse(trace=found.model_dump(mode="json"))
+
+
+@app.get("/dashboard/stream")
+async def dashboard_stream() -> StreamingResponse:
+    async def event_generator() -> AsyncIterator[str]:
+        queue = state.subscribe()
+        try:
+            # Emit initial snapshot of last trace if available
+            if state.last_trace is not None:
+                yield f"event: trace\ndata: {json.dumps(summarize_trace(state.last_trace))}\n\n"
+            while True:
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    yield f"event: trace\ndata: {json.dumps(item)}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+        finally:
+            state.unsubscribe(queue)
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
 @app.get("/dashboard/metrics", response_model=DashboardMetricsResponse)
 async def dashboard_metrics() -> DashboardMetricsResponse:
     summary = None
+    benchmark_results_list: list[dict[str, Any]] = []
     if state.last_benchmark:
         summary = {
             "run_id": state.last_benchmark.config.run_id,
             "result_count": len(state.last_benchmark.results),
         }
+        benchmark_results_list = [
+            r.model_dump(mode="json") for r in state.last_benchmark.results
+        ]
+
+    summaries = [summarize_trace(t) for t in state.trace_history]
+    quality_values = [
+        s["quality_score"] for s in summaries if s.get("quality_score") is not None
+    ]
+    avg_quality = (
+        round(sum(quality_values) / len(quality_values), 4) if quality_values else None
+    )
+    total_repairs = sum(s["repairs"] for s in summaries)
+    total_rollbacks = sum(s["rollback_count"] for s in summaries)
+
+    by_model: dict[str, dict[str, Any]] = {}
+    for s in summaries:
+        m = s["model"]
+        bucket = by_model.setdefault(
+            m, {"model": m, "count": 0, "quality_sum": 0.0, "quality_n": 0, "repairs": 0}
+        )
+        bucket["count"] += 1
+        bucket["repairs"] += s["repairs"]
+        if s.get("quality_score") is not None:
+            bucket["quality_sum"] += float(s["quality_score"])
+            bucket["quality_n"] += 1
+
+    model_breakdown = [
+        {
+            "model": b["model"],
+            "requests": b["count"],
+            "avg_quality": round(b["quality_sum"] / b["quality_n"], 4)
+            if b["quality_n"]
+            else None,
+            "repairs": b["repairs"],
+        }
+        for b in by_model.values()
+    ]
+
     trace_payload = state.last_trace.model_dump(mode="json") if state.last_trace else None
-    return DashboardMetricsResponse(benchmark_summary=summary, last_trace=trace_payload)
+    return DashboardMetricsResponse(
+        benchmark_summary=summary,
+        last_trace=trace_payload,
+        trace_count=len(summaries),
+        avg_quality_score=avg_quality,
+        total_repairs=total_repairs,
+        total_rollbacks=total_rollbacks,
+        recent_traces=list(reversed(summaries[-20:])),
+        model_breakdown=model_breakdown,
+        last_benchmark_results=benchmark_results_list,
+    )
 
 
 @app.get("/hallucinations")
